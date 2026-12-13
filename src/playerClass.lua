@@ -270,13 +270,14 @@ local function processDefensiveMood(self, dist, plr, dt)
     end
 
     if self.reactionTime <= 0 and dist <= 180 then
-        self:block()
-
         if self:canAttack() then
+            self:block()
             self:setupAttack(playerClass.attacksEnum.punch)
             self.reactionTime = BASE_REACTION_TIME
             self.moving = true
             self.moveDirection = -self.direction
+        else
+            self:block()
         end
     end
 end
