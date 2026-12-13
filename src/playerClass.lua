@@ -195,9 +195,13 @@ function playerClass:takeDamage(damage)
     self.health = self.health - finalDamage
 
     if systems.between(40, 50, self.health) then
-        audio.bank.punch:play()
+        local sound = love.audio.newSource(audio.data.punch)
+        sound:play()
+        sound:release()
     else
-        audio.bank.hit:play()
+        local sound = love.audio.newSource(audio.data.hit)
+        sound:play()
+        sound:release()
     end
 
     print(self.name.. " Damage: "..finalDamage)
@@ -272,17 +276,7 @@ local function processDefensiveMood(self, dist, plr, dt)
         self.moving = false
     end
 
-<<<<<<< HEAD
     if self.reactionTime <= 0 and dist <= 180 then
-=======
-    if self.reactionTime > 0 then
-        return
-    end
-
-    if systems.between(200, 230, dist) then
-        self:block()
-
->>>>>>> aa26cf2e86d9ca6269c66f2f8a5315bab4a47fa0
         if self:canAttack() then
             self:block()
             self:setupAttack(playerClass.attacksEnum.punch)
