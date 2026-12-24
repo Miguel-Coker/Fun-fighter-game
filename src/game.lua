@@ -1,4 +1,4 @@
-local player = require("src.player")
+local player = require("src/player")
 local enemyFile = require("src.enemy")
 local audio = require("src.audio")
 
@@ -50,6 +50,8 @@ function game.load()
     FireballShader = love.graphics.newShader("shaders/fireball.glsl")
     FireballShader:send("num_lights", 2)
     FireballShader:send("light_colour", {1, 1, 1})
+
+    PlayerFlashShader = love.graphics.newShader("shaders/player_flash.glsl")
 
     background = love.graphics.newImage("sprites/background.png")
     healthbar = love.graphics.newImage("sprites/healthbar.png")

@@ -1,13 +1,21 @@
 local mod = {}
 
+mod.tween = {}
+
+mod.coroutine = {}
+mod.coroutine.sleepingThreads = {}
+mod.string = {}
+
 ---@class Vector2
 ---@field x number
 ---@field y number
 mod.vector2 = {}
 mod.vector2.__index = mod.vector2
 
----@class Joystick : love.Joystick
+---@class Joystick
 ---@field inputMap table
+---@field base love.Joystick
+
 mod.joystck = {}
 mod.joystck._index = mod.joystck
 
@@ -19,9 +27,7 @@ function mod.joystck.new(loveJoystick)
     return joystick
 end
 
-mod.coroutine = {}
 
-mod.coroutine.sleepingThreads = {} 
 
 function mod.coroutine.update()
     local currTime = os.clock()
@@ -109,8 +115,6 @@ function mod.distance(x1, y1, x2, y2)
     return dx*dx + dy*dy
 end
 
-mod.tween = {}
-
 ---@param value number
 ---@param target number
 ---@param speed number
@@ -139,6 +143,24 @@ function mod.between(min, max, value)
     end
 
     return false
+end
+
+function mod.getScale()
+    local sx = Camera.zoom * love.graphics.getWidth() / GameWidth
+    local sy = Camera.zoom * love.graphics.getHeight() / GameHeight
+
+    return sx, sy
+end
+
+---@param s string
+---@param delimiter string
+---@return string[]
+function mod.string.split(s, delimiter)
+	local result = {}
+    for match in (s..delimiter):gmatch("(.-)"..delimiter) do
+        table.insert(result, match)
+    end
+	return result
 end
 
 return mod

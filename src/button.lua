@@ -1,3 +1,4 @@
+local systems = require("src/systems")
 ---@class Button
 ---@field x number
 ---@field y number
@@ -15,7 +16,7 @@ button.__index = button
 ---@param y number
 ---@param func function
 ---@return Button
-function button.new(x, y, sprite, func)
+function button.new(x, y, sprite, text, func)
     local instance = setmetatable({}, button)
     instance.x = x
     instance.y = y
@@ -26,6 +27,7 @@ function button.new(x, y, sprite, func)
     instance.colour = {1, 1, 1}
     instance.func = func or function () end
     instance.hide = false
+    instance.text = text or ""
     return instance
 end
 
@@ -53,6 +55,8 @@ function button:draw()
 
     love.graphics.setColor(unpack(self.colour))
     love.graphics.draw(self.sprite, self.x, self.y)
+    love.graphics.setColor(0, 0, 0, 1)
+    love.graphics.print(self.text, (self.x + self.baseWidth / 2) - love.graphics.getFont():getWidth(self.text), self.y + love.graphics.getFont():getHeight(), 0, 2, 2)
     love.graphics.setColor(1, 1, 1)
 end
 

@@ -17,7 +17,7 @@ end
 
 function playerFile.load()
     local colour = {0.6, 0.6, 1}
-    player = playerClass.new("player", love.graphics.newImage("sprites/player2.png"), false, {x = 100, y = 400}, Categories.PLAYER_HIT_BOX, colour)
+    player = playerClass.new("player", love.graphics.newImage("sprites/player.png"), false, {x = 100, y = 400}, Categories.PLAYER_HIT_BOX, colour)
 
     if player == nil then
         error("Failed to create player")

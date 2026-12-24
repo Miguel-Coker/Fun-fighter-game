@@ -17,7 +17,7 @@ end
 
 ---@param plr Player
 function enemyFile.load(plr)
-    local spritesheet = love.graphics.newImage("sprites/player2.png")
+    local spritesheet = love.graphics.newImage("sprites/player.png")
     local colour = {1, 0.6, 0.6}
     enemy = playerClass.new("enemy", spritesheet, true, {x = 700, y = 400}, Categories.PLAYER_HURT_BOX, colour)
     player = plr
@@ -54,6 +54,10 @@ local function player2MoveSys()
     end
 end
 
+local function onlineMoveSys()
+    
+end
+
 function enemyFile.update(dt)
     if RoundFinished then
         return
@@ -63,11 +67,10 @@ function enemyFile.update(dt)
         enemy:startAttack()
     end
 
-    if enemy.health < 50 then
-        enemy.mood = playerClass.AIMood.defensive
-    end
-
     if GameStates.player2 == false then
+        if enemy.health < 50 then
+            enemy.mood = playerClass.AIMood.defensive
+        end
         enemy:AIMoveSys(player, dt)
     else
         player2MoveSys()

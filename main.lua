@@ -1,4 +1,4 @@
-local player = require("src.player")
+local player = require("src/player")
 local enemyFile = require("src.enemy")
 local menu = require("src.menu")
 local game = require("src.game")
@@ -60,6 +60,10 @@ local function endContact(bodyA, bodyB)
     local userA = bodyA:getUserData()
     local userB = bodyB:getUserData()
 
+    if userA == "player_hurtbox" and userB == "enemy_hitbox" or userB == "player_hurtbox" and userA == "enemy_hitbox" then
+        player.player.colour = {0.6, 0.6, 1}
+    end
+
     if userA == "player_hurtbox" and userB == "floor" or userA == "floor" and userB == "player_hurtbox" then
         player.player.canJump = false
     end
@@ -73,7 +77,8 @@ GameStates = {
     play = false,
     pause = false,
     settings = false,
-    player2 = false
+    player2 = false,
+    multiplayer = false
 }
 
 ---@diagnostic disable-next-line: duplicate-set-field
@@ -86,6 +91,7 @@ function love.load()
 
     World:setCallbacks(beginContact, endContact)
 
+    ---@type Joystick[]?
     Joysticks = nil
     JoystickMaps = {
         nintendo = {
@@ -133,6 +139,10 @@ end
 ---@diagnostic disable-next-line: duplicate-set-field
 function love.keypressed(key)
     menu.keypressed(key)
+
+    if key == "f11" then
+        menu.settings.toggleFullscreen:activate()
+    end
 
     if key == "p" then
         GameStates.pause = not GameStates.pause

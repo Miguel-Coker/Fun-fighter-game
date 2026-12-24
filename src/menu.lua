@@ -1,17 +1,23 @@
 local menu = {}
 
 local button = require("src.button")
-local systems= require("src.systems")
+local systems= require("src/systems")
 
 local function adjustButtons()
     local windowWidth = love.graphics.getWidth()
     local windowHeight = love.graphics.getHeight()
 
-    menu.settings.toggleFullscreen.x = windowWidth / 2 - menu.sprites.fullscreen:getHeight()
+    menu.settings.toggleFullscreen.x = windowWidth / 2 - menu.sprites.base:getHeight()
     menu.settings.toggleFullscreen.y = windowHeight / 2 - 94
 
-    menu.settings.exit.x = windowWidth / 2 - menu.sprites.exit:getWidth() / 2
+    menu.settings.exit.x = windowWidth / 2 - menu.sprites.base:getWidth() / 2
     menu.settings.exit.y = windowHeight / 2
+
+    menu.main.start.x = windowWidth / 2 - 60
+    menu.main.start.y = windowHeight / 4
+
+    menu.main.player2.x = windowWidth / 2 - 60
+    menu.main.player2.y = windowHeight / 4 + 100
 end
 
 local function player2(self)
@@ -22,7 +28,7 @@ local function player2(self)
 
     if love.joystick.getJoystickCount() == 0 then
         error("Gamepad required for 2 player mode")
-    end 
+    end
 
     ---@type Joystick[]
     Joysticks = {}
@@ -40,22 +46,30 @@ local function player2(self)
     end
 end
 
+---@param self Button
+local function multiplayerMode(self)
+    self.hide = true
+    GameStates.multiplayer = true
+end
+
 function menu.load()
     menu.sprites = {
-        play = love.graphics.newImage("sprites/buttons/play.png"),
+        --[[play = love.graphics.newImage("sprites/buttons/play.png"),
         settings = love.graphics.newImage("sprites/buttons/settings.png"),
         --pause = love.graphics.newImage("sprites/buttons/pause.png"),
         exit = love.graphics.newImage("sprites/buttons/exit.png"),
         fullscreen = love.graphics.newImage("sprites/buttons/fullscreen.png"),
-        player2 = love.graphics.newImage("sprites/buttons/2player.png")
-
+        player2 = love.graphics.newImage("sprites/buttons/2player.png"),]]
+        base = love.graphics.newImage("sprites/buttons/base.png")
     }
+    menu.buttonFont = love.graphics.newFont("font/Mortal Kombat 3 Regular.ttf")
+    love.graphics.setFont(menu.buttonFont)
 
     local windowWidth = love.graphics.getWidth()
     local windowHeight = love.graphics.getHeight()
     
     menu.main = {
-        settings = button.new(40, 0, menu.sprites.settings, function() 
+        settings = button.new(40, 0, menu.sprites.base, "Settings", function() 
                 GameStates.settings = not GameStates.settings 
                 GameStates.pause = not GameStates.pause 
                 
@@ -65,12 +79,12 @@ function menu.load()
                     menu.selectedMenu = menu.settings
                 end
             end),
-        start = button.new(windowWidth / 2 - 60, windowHeight / 4, menu.sprites.play, function(self) GameStates.play = true self.hide = true menu.main.player2.hide = true end),
-        player2 = button.new(windowWidth / 2 - 60, windowHeight / 4 + 100,menu.sprites.player2, player2)
+        start = button.new(windowWidth / 2 - 60, windowHeight / 4, menu.sprites.base, "Play", function(self) GameStates.play = true self.hide = true menu.main.player2.hide = true end),
+        player2 = button.new(windowWidth / 2 - 60, windowHeight / 4 + 100,menu.sprites.base, "2 Player", player2)
     }
     menu.settings = {
-        exit = button.new(windowWidth / 2 - menu.sprites.exit:getWidth() / 2, windowHeight / 2, menu.sprites.exit, love.event.quit),
-        toggleFullscreen = button.new(windowWidth / 2 - menu.sprites.fullscreen:getHeight(), windowHeight / 2 - 94, menu.sprites.fullscreen, function()love.window.setFullscreen(not love.window.getFullscreen()) adjustButtons() end)
+        exit = button.new(windowWidth / 2 - menu.sprites.base:getWidth() / 2, windowHeight / 2, menu.sprites.base, "Exit", love.event.quit),
+        toggleFullscreen = button.new(windowWidth / 2 - menu.sprites.base:getHeight(), windowHeight / 2 - 94, menu.sprites.base, "Toggle Fullscreen", function()love.window.setFullscreen(not love.window.getFullscreen()) adjustButtons() end)
     }
     
     menu.main.settings.hide = true

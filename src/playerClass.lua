@@ -1,7 +1,7 @@
 local anim = require("libs.anim8")
 local attackClass = require("src.attackClass")
 local audio = require("src.audio")
-local systems = require("src.systems")
+local systems = require("src/systems")
 
 local BASE_BLOCK_COOLDOWN = 0.4
 local BASE_DASH_TIME = 0.3
@@ -74,7 +74,6 @@ playerClass.AIMood = {
 
 local JUMP_POWER_SCALE = 10
 local ANIM_SPEED = 0.07
-local ATTACK_OFFSET = 50
 
 local fireball = love.graphics.newImage("sprites/fireball2.png")
 
@@ -116,18 +115,18 @@ function playerClass.new(name, spriteSheet, isAI, pos, cat, colour)
     player.direction = playerClass.playerDirection.right
     player.moveDirection = playerClass.playerDirection.right
 
-    local grid = anim.newGrid(98, 106, player.spriteSheet:getWidth(), player.spriteSheet:getHeight())
+    local grid = anim.newGrid(128, 128, player.spriteSheet:getWidth(), player.spriteSheet:getHeight())
     local fireballGrid = anim.newGrid(64, 64, fireball:getWidth(), fireball:getHeight())
 
     player.anims = {}
-    player.anims.idleAnim = anim.newAnimation(grid('1-14', 1), 0.09)
+    player.anims.idleAnim = anim.newAnimation(grid('1-14', 4), 0.1)
     player.anims.kickAnim = anim.newAnimation(grid('2-13', 2), ANIM_SPEED)
-    player.anims.blockAnim = anim.newAnimation(grid('4-7', 4), 0.09)
-    player.anims.spinKickAnim = anim.newAnimation(grid('1-14', 3), ANIM_SPEED)
+    player.anims.blockAnim = anim.newAnimation(grid('4-7', 7), 0.09)
+    player.anims.spinKickAnim = anim.newAnimation(grid('1-14', 1), ANIM_SPEED)
     player.anims.fireball = anim.newAnimation(fireballGrid('1-2', '1-2'), 0.15)
-    player.anims.punch = anim.newAnimation(grid('6-10', 5), ANIM_SPEED)
-    player.anims.hitReact = anim.newAnimation(grid('7-13', 6), ANIM_SPEED)
-    player.anims.castfireball = anim.newAnimation(grid('2-14', 7), ANIM_SPEED)
+    player.anims.punch = anim.newAnimation(grid('4-8', 3), ANIM_SPEED)
+    player.anims.hitReact = anim.newAnimation(grid('7-13', 5), ANIM_SPEED)
+    player.anims.castfireball = anim.newAnimation(grid('2-14', 6), ANIM_SPEED)
 
     ---@type Ranged
     player.rangedAttack = attackClass.rangedAttack.new({x = 0, y = 0}, 10, player.anims.fireball, 800, fireball, name.."fireballbase", cat, love.audio.newSource(audio.data.fireball))
@@ -147,7 +146,7 @@ function playerClass.new(name, spriteSheet, isAI, pos, cat, colour)
 
     player.hurtBox = {}
     player.hurtBox.body = love.physics.newBody(World, pos.x, pos.y, "dynamic")
-    player.hurtBox.shape = love.physics.newRectangleShape(140, 240)
+    player.hurtBox.shape = love.physics.newRectangleShape(140, 280)
     player.hurtBox.fixture = love.physics.newFixture(player.hurtBox.body, player.hurtBox.shape)
     player.hurtBox.fixture:setUserData(name.."_hurtbox")
     player.hurtBox.body:setFixedRotation(true)
@@ -157,7 +156,7 @@ function playerClass.new(name, spriteSheet, isAI, pos, cat, colour)
 
     player.hitBox = {}
     player.hitBox.body = love.physics.newBody(World, pos.x, pos.y, "dynamic")
-    player.hitBox.shape = love.physics.newRectangleShape(140, 240)
+    player.hitBox.shape = love.physics.newRectangleShape(150, 80)
     player.hitBox.fixture = love.physics.newFixture(player.hitBox.body, player.hitBox.shape)
     player.hitBox.body:setFixedRotation(true)
     player.hitBox.fixture:setUserData(name.."_hitbox")
@@ -195,7 +194,8 @@ function playerClass:takeDamage(damage)
     self.health = self.health - finalDamage
 
     if systems.between(40, 50, self.health) then
-        local sound = love.audio.newSource(audio.data.punch)
+        local sound = love.audio.newSource(audio.data.hit)
+    
         sound:play()
         sound:release()
     else
@@ -203,8 +203,6 @@ function playerClass:takeDamage(damage)
         sound:play()
         sound:release()
     end
-
-    print(self.name.. " Damage: "..finalDamage)
 end
 
 function playerClass:jump()
@@ -453,14 +451,35 @@ local function processAttack(self)
     end
 end
 
+---@param self Player
+local function offsetHitbox(self)
+    if not self.attacking then
+        return
+    end
+
+    local hurtBoxXPos = self.hurtBox.body:getX()
+    local hurtBoxYPos = self.hurtBox.body:getY()
+
+    if self.anim == self.anims.spinKickAnim then
+        self.hitBox.body:setX(hurtBoxXPos + self.direction * 90)
+        self.hitBox.body:setY(hurtBoxYPos - 50)
+
+    elseif self.anim == self.anims.punch then
+        self.hitBox.body:setX(hurtBoxXPos + self.direction * 55)
+        self.hitBox.body:setY(hurtBoxYPos - 70)
+
+    elseif self.anim == self.anims.kickAnim then
+        self.hitBox.body:setX(hurtBoxXPos + self.direction * 90)
+        self.hitBox.body:setY(hurtBoxYPos - 40)
+    end
+end
+
 ---@param dt number
 function playerClass:update(dt)
     self.dashCooldown = self.dashCooldown - dt
     self.rangedAttackCooldown = self.rangedAttackCooldown - dt
     self.blockCooldown = self.blockCooldown - dt
     self.attackCooldown = self.attackCooldown - dt
-
-    local hurtBoxXpos = self.hurtBox.body:getX()
 
     if self.vx < 0 then
         self.moveDirection = playerClass.playerDirection.left
@@ -512,9 +531,7 @@ function playerClass:update(dt)
     self.hitBox.body:setY(self.hurtBox.body:getY())
     self.hitBox.body:setX(self.hurtBox.body:getX())
 
-    if self.attacking then
-        self.hitBox.body:setX(hurtBoxXpos + self.direction * ATTACK_OFFSET)
-    end
+    offsetHitbox(self)
 end
 
 function playerClass:drawCollisionBoxes()
@@ -527,7 +544,7 @@ end
 
 function playerClass:draw()
     love.graphics.setColor(unpack(self.colour))
-    self.anim:draw(self.spriteSheet, self.hurtBox.body:getX(), self.hurtBox.body:getY(), 0, 2.8, 2.8, 49, 53)
+    self.anim:draw(self.spriteSheet, self.hurtBox.body:getX() - 50, self.hurtBox.body:getY() - 20, 0, 2.8, 2.8, 49, 53)
     love.graphics.setColor(1, 1, 1)
 end
 
