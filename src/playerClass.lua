@@ -136,7 +136,7 @@ function playerClass.new(name, spriteSheet, isAI, pos, cat, colour)
     player.attacks = {
         attackClass.meleeAttack.new(7, player.anims.kickAnim, 0.4, 9),
         attackClass.meleeAttack.new(11, player.anims.spinKickAnim, 1, 8),
-        attackClass.meleeAttack.new(4, player.anims.punch, 0.35)
+        attackClass.meleeAttack.new(4, player.anims.punch, 0.35, 4)
     }
 
     ---@type Melee
@@ -176,16 +176,20 @@ function playerClass:takeDamage(damage)
         finalDamage = damage * 1.2
         self.anim:gotoFrame(1)
         self:endAttack()
+        self.anims.hitReact:gotoFrame(1)
         self.anim = self.anims.hitReact
 
     elseif self.anim == self.anims.castfireball then
-        self.anim:gotoFrame(1)
+        self.anims.hitReact:gotoFrame(1)
         self.anim = self.anims.hitReact
     
     elseif self.blocking then
         finalDamage = damage / 2
+        self.blockCooldown = 0
+        
     else
         finalDamage = damage
+        self.anims.hitReact:gotoFrame(1)
         self.anim = self.anims.hitReact
         self.attackCooldown = self.baseAttackCooldown
         self.blockCooldown = 0
@@ -193,13 +197,19 @@ function playerClass:takeDamage(damage)
 
     self.health = self.health - finalDamage
 
-    if systems.between(40, 50, self.health) then
+    if self.blocking then
         local sound = love.audio.newSource(audio.data.hit)
+        sound:play()
+        sound:release()
+
+    elseif systems.between(40, 50, self.health) then
+        local sound = love.audio.newSource(audio.data.punch)
     
         sound:play()
         sound:release()
+
     else
-        local sound = love.audio.newSource(audio.data.hit)
+        local sound = love.audio.newSource(audio.data.powerPunch)
         sound:play()
         sound:release()
     end
@@ -264,7 +274,7 @@ local function processDefensiveMood(self, dist, plr, dt)
         self.reactionTime = self.reactionTime - dt
     end
 
-    if dist > 200 then
+    if dist > 275 then
         self.moving = true
 
         if self.rangedAttackCooldown <= 0 then
@@ -274,20 +284,19 @@ local function processDefensiveMood(self, dist, plr, dt)
         self.moving = false
     end
 
-    if self.reactionTime <= 0 and dist <= 180 then
+    if self.reactionTime <= 0 and dist <= 250 then
         if self:canAttack() then
-            self:block()
             self:setupAttack(playerClass.attacksEnum.punch)
             self.reactionTime = BASE_REACTION_TIME
             self.moving = true
             self.moveDirection = -self.direction
         else
             self:block()
+            self.reactionTime = BASE_REACTION_TIME
         end
 
-    elseif dist <= 150 then
-        self.moveDirection = -self.direction
-        self:dash()
+    elseif self:canAttack() and plr.attacking == false and plr.blocking == false then
+        self:setupAttack(self:getRandomAttackIndex())
     end
 end
 
@@ -327,7 +336,7 @@ local function processAggresiveMood(self, plr, dist, dt)
         self:dash()
     end
 
-    if plr.attacking and dist <= 250 then
+    if plr.attacking and dist <= 275 then
         self:block()
     end
 
